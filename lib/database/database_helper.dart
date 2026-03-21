@@ -19,7 +19,7 @@ class DatabaseHelper {
 
     return openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
     );
@@ -43,6 +43,8 @@ class DatabaseHelper {
         nombre_cientifico TEXT NOT NULL,
         tipo TEXT NOT NULL,
         observacion TEXT,
+        foto1 TEXT,
+        foto2 TEXT,
         creada_en TEXT NOT NULL
       )
     ''');
@@ -61,7 +63,7 @@ class DatabaseHelper {
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    if (oldVersion < 2) {
+    if (oldVersion < 3) {
       await db.execute('DROP TABLE IF EXISTS especies');
       await db.execute('DROP TABLE IF EXISTS produccion');
 
@@ -72,6 +74,8 @@ class DatabaseHelper {
           nombre_cientifico TEXT NOT NULL,
           tipo TEXT NOT NULL,
           observacion TEXT,
+          foto1 TEXT,
+          foto2 TEXT,
           creada_en TEXT NOT NULL
         )
       ''');
@@ -119,10 +123,19 @@ class DatabaseHelper {
 
   Future<List<Map<String, dynamic>>> getEspecies() async {
     final db = await database;
-    return db.query(
+    return db.query('especies', orderBy: 'creada_en DESC');
+  }
+
+  Future<Map<String, dynamic>?> getEspeciePorId(int id) async {
+    final db = await database;
+    final result = await db.query(
       'especies',
-      orderBy: 'creada_en DESC',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
     );
+    if (result.isEmpty) return null;
+    return result.first;
   }
 
   Future<int> insertEspecie(Map<String, dynamic> data) async {
@@ -146,7 +159,6 @@ class DatabaseHelper {
       'SELECT COUNT(*) as total FROM produccion WHERE especie_id = ?',
       [especieId],
     );
-
     return Sqflite.firstIntValue(result) ?? 0;
   }
 
@@ -169,16 +181,22 @@ class DatabaseHelper {
     );
   }
 
-  Future<Map<String, dynamic>?> getEspeciePorId(int id) async {
+  Future<int> updateProduccion(int id, Map<String, dynamic> data) async {
     final db = await database;
-    final result = await db.query(
-      'especies',
+    return db.update(
+      'produccion',
+      data,
       where: 'id = ?',
       whereArgs: [id],
-      limit: 1,
     );
+  }
 
-    if (result.isEmpty) return null;
-    return result.first;
+  Future<int> deleteProduccion(int id) async {
+    final db = await database;
+    return db.delete(
+      'produccion',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 }

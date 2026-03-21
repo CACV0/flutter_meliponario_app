@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../database/database_helper.dart';
 
 class ProductorScreen extends StatefulWidget {
@@ -38,7 +39,12 @@ class _ProductorScreenState extends State<ProductorScreen> {
       nombreController.text = data['nombre'] ?? '';
       fincaController.text = data['finca'] ?? '';
       veredaController.text = data['vereda'] ?? '';
-      contactoController.text = data['contacto'] ?? '';
+
+      final contactoGuardado = (data['contacto'] ?? '').toString().trim();
+      contactoController.text = contactoGuardado.length > 10
+          ? contactoGuardado.substring(0, 10)
+          : contactoGuardado;
+
       modoEdicion = false;
     } else {
       productor = null;
@@ -53,11 +59,15 @@ class _ProductorScreenState extends State<ProductorScreen> {
   Future<void> guardarOActualizar() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final contacto = contactoController.text.trim();
+    final contactoFinal =
+        contacto.length > 10 ? contacto.substring(0, 10) : contacto;
+
     final data = {
       'nombre': nombreController.text.trim(),
       'finca': fincaController.text.trim(),
       'vereda': veredaController.text.trim(),
-      'contacto': contactoController.text.trim(),
+      'contacto': contactoFinal,
     };
 
     if (productor == null) {
@@ -81,18 +91,16 @@ class _ProductorScreenState extends State<ProductorScreen> {
     required TextEditingController controller,
     required String label,
     TextInputType keyboardType = TextInputType.text,
+    List<TextInputFormatter>? inputFormatters,
+    String? Function(String?)? validator,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: TextFormField(
         controller: controller,
         keyboardType: keyboardType,
-        validator: (value) {
-          if (value == null || value.trim().isEmpty) {
-            return 'Este campo es obligatorio';
-          }
-          return null;
-        },
+        inputFormatters: inputFormatters,
+        validator: validator,
         decoration: InputDecoration(
           labelText: label,
           border: OutlineInputBorder(
@@ -114,19 +122,73 @@ class _ProductorScreenState extends State<ProductorScreen> {
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 20),
-          buildCampo(controller: nombreController, label: 'Nombre'),
-          buildCampo(controller: fincaController, label: 'Nombre de la finca'),
-          buildCampo(controller: veredaController, label: 'Vereda'),
+
+          buildCampo(
+            controller: nombreController,
+            label: 'Nombre',
+            inputFormatters: [
+              LengthLimitingTextInputFormatter(60),
+            ],
+            validator: (value) {
+              final texto = value?.trim() ?? '';
+              if (texto.isEmpty) return 'Este campo es obligatorio';
+              if (texto.length > 60) return 'Máximo 60 caracteres';
+              return null;
+            },
+          ),
+
+          buildCampo(
+            controller: fincaController,
+            label: 'Nombre de la finca',
+            inputFormatters: [
+              LengthLimitingTextInputFormatter(80),
+            ],
+            validator: (value) {
+              final texto = value?.trim() ?? '';
+              if (texto.isEmpty) return 'Este campo es obligatorio';
+              if (texto.length > 80) return 'Máximo 80 caracteres';
+              return null;
+            },
+          ),
+
+          buildCampo(
+            controller: veredaController,
+            label: 'Vereda',
+            inputFormatters: [
+              LengthLimitingTextInputFormatter(60),
+            ],
+            validator: (value) {
+              final texto = value?.trim() ?? '';
+              if (texto.isEmpty) return 'Este campo es obligatorio';
+              if (texto.length > 60) return 'Máximo 60 caracteres';
+              return null;
+            },
+          ),
+
           buildCampo(
             controller: contactoController,
             label: 'Contacto',
             keyboardType: TextInputType.phone,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(10),
+            ],
+            validator: (value) {
+              final texto = value?.trim() ?? '';
+              if (texto.isEmpty) return 'Este campo es obligatorio';
+              if (texto.length < 7) return 'Mínimo 7 dígitos';
+              if (texto.length > 10) return 'Máximo 10 dígitos';
+              return null;
+            },
           ),
+
           const SizedBox(height: 10),
+
           ElevatedButton(
             onPressed: guardarOActualizar,
             child: Text(productor == null ? 'Guardar' : 'Actualizar'),
           ),
+
           if (productor != null) ...[
             const SizedBox(height: 10),
             OutlinedButton(
