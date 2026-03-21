@@ -134,6 +134,7 @@ class DatabaseHelper {
       whereArgs: [id],
       limit: 1,
     );
+
     if (result.isEmpty) return null;
     return result.first;
   }
@@ -179,6 +180,11 @@ class DatabaseHelper {
       whereArgs: [especieId],
       orderBy: 'creada_en DESC',
     );
+  }
+
+  Future<int> insertProduccion(Map<String, dynamic> data) async {
+    final db = await database;
+    return db.insert('produccion', data);
   }
 
   Future<int> updateProduccion(int id, Map<String, dynamic> data) async {

@@ -26,6 +26,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
   Future<void> cargarEspecies() async {
     final data = await DatabaseHelper.instance.getEspecies();
 
+    if (!mounted) return;
     setState(() {
       especies = data;
       cargando = false;
@@ -36,6 +37,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
     final especie = await DatabaseHelper.instance.getEspeciePorId(especieId);
     final data = await DatabaseHelper.instance.getProduccionPorEspecie(especieId);
 
+    if (!mounted) return;
     setState(() {
       especieSeleccionadaId = especieId;
       especieSeleccionada = especie;
@@ -56,7 +58,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
     final colmenasController =
         TextEditingController(text: item['colmenas'].toString());
     final observacionController =
-        TextEditingController(text: item['observacion'] ?? '');
+        TextEditingController(text: (item['observacion'] ?? '').toString());
 
     final formKey = GlobalKey<FormState>();
 
@@ -64,54 +66,63 @@ class _HistorialScreenState extends State<HistorialScreen> {
       context: context,
       builder: (context) {
         return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           title: const Text('Editar registro'),
           content: Form(
             key: formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextFormField(
-                  controller: produccionController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                    labelText: 'Producción (kg)',
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField(
+                    controller: produccionController,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(
+                      labelText: 'Producción (kg)',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Campo obligatorio';
+                      }
+                      if (double.tryParse(value) == null) {
+                        return 'Número inválido';
+                      }
+                      return null;
+                    },
                   ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Campo obligatorio';
-                    }
-                    if (double.tryParse(value) == null) {
-                      return 'Número inválido';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 10),
-                TextFormField(
-                  controller: colmenasController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Número de colmenas',
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: colmenasController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Número de colmenas',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Campo obligatorio';
+                      }
+                      if (int.tryParse(value) == null) {
+                        return 'Número inválido';
+                      }
+                      return null;
+                    },
                   ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Campo obligatorio';
-                    }
-                    if (int.tryParse(value) == null) {
-                      return 'Número inválido';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 10),
-                TextFormField(
-                  controller: observacionController,
-                  decoration: const InputDecoration(
-                    labelText: 'Observación',
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: observacionController,
+                    decoration: const InputDecoration(
+                      labelText: 'Observación',
+                      border: OutlineInputBorder(),
+                    ),
+                    maxLines: 3,
                   ),
-                  maxLines: 3,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           actions: [
@@ -128,8 +139,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
                   {
                     'produccion_kg':
                         double.parse(produccionController.text.trim()),
-                    'colmenas':
-                        int.parse(colmenasController.text.trim()),
+                    'colmenas': int.parse(colmenasController.text.trim()),
                     'observacion': observacionController.text.trim(),
                   },
                 );
@@ -137,6 +147,13 @@ class _HistorialScreenState extends State<HistorialScreen> {
                 if (!mounted) return;
                 Navigator.pop(context);
                 await cargarHistorial(especieSeleccionadaId!);
+
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Registro actualizado correctamente'),
+                  ),
+                );
               },
               child: const Text('Actualizar'),
             ),
@@ -151,6 +168,9 @@ class _HistorialScreenState extends State<HistorialScreen> {
       context: context,
       builder: (context) {
         return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           title: const Text('Eliminar registro'),
           content: const Text('¿Seguro que deseas eliminar este registro?'),
           actions: [
@@ -159,6 +179,9 @@ class _HistorialScreenState extends State<HistorialScreen> {
               child: const Text('Cancelar'),
             ),
             ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+              ),
               onPressed: () => Navigator.pop(context, true),
               child: const Text('Eliminar'),
             ),
@@ -172,6 +195,13 @@ class _HistorialScreenState extends State<HistorialScreen> {
 
       if (!mounted) return;
       await cargarHistorial(especieSeleccionadaId!);
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Registro eliminado correctamente'),
+        ),
+      );
     }
   }
 
@@ -199,15 +229,18 @@ class _HistorialScreenState extends State<HistorialScreen> {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
         color: Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.grey.shade300),
       ),
       child: RichText(
         text: TextSpan(
-          style: const TextStyle(color: Colors.black87, fontSize: 15),
+          style: const TextStyle(
+            color: Colors.black87,
+            fontSize: 15,
+          ),
           children: [
             TextSpan(
               text: '$titulo: ',
@@ -223,37 +256,146 @@ class _HistorialScreenState extends State<HistorialScreen> {
   Widget buildInfoEspecie() {
     if (especieSeleccionada == null) return const SizedBox();
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Información de la especie',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: Colors.green.withOpacity(0.15),
+                child: const Icon(Icons.pets, color: Colors.green),
               ),
-            ),
-            const SizedBox(height: 12),
-            tarjetaDato('Nombre', especieSeleccionada?['nombre'] ?? ''),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'Información de la especie',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          tarjetaDato('Nombre', especieSeleccionada?['nombre'] ?? ''),
+          tarjetaDato(
+            'Nombre científico',
+            especieSeleccionada?['nombre_cientifico'] ?? '',
+          ),
+          tarjetaDato('Tipo', especieSeleccionada?['tipo'] ?? ''),
+          if ((especieSeleccionada?['observacion'] ?? '')
+              .toString()
+              .trim()
+              .isNotEmpty)
             tarjetaDato(
-              'Nombre científico',
-              especieSeleccionada?['nombre_cientifico'] ?? '',
+              'Observación general',
+              especieSeleccionada?['observacion'] ?? '',
             ),
-            tarjetaDato('Tipo', especieSeleccionada?['tipo'] ?? ''),
-            if ((especieSeleccionada?['observacion'] ?? '')
-                .toString()
-                .trim()
-                .isNotEmpty)
-              tarjetaDato(
-                'Observación general',
-                especieSeleccionada?['observacion'] ?? '',
+        ],
+      ),
+    );
+  }
+
+  Widget buildTarjetaRegistro(Map<String, dynamic> item, int index) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: Colors.orange.withOpacity(0.15),
+                child: const Icon(Icons.receipt_long, color: Colors.orange),
               ),
-          ],
-        ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Registro ${index + 1}',
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Producción: ${item['produccion_kg']} kg',
+            style: TextStyle(color: Colors.grey.shade800),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Colmenas: ${item['colmenas']}',
+            style: TextStyle(color: Colors.grey.shade800),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Fecha: ${formatearFecha(item['creada_en'] ?? '')}',
+            style: TextStyle(color: Colors.grey.shade800),
+          ),
+          if ((item['observacion'] ?? '').toString().trim().isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                'Observación: ${item['observacion']}',
+                style: const TextStyle(fontStyle: FontStyle.italic),
+              ),
+            ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => editarRegistro(item),
+                  icon: const Icon(Icons.edit),
+                  label: const Text('Editar'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
+                  ),
+                  onPressed: () => eliminarRegistro(item),
+                  icon: const Icon(Icons.delete),
+                  label: const Text('Eliminar'),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -275,61 +417,85 @@ class _HistorialScreenState extends State<HistorialScreen> {
       itemCount: producciones.length,
       itemBuilder: (context, index) {
         final item = producciones[index];
+        return buildTarjetaRegistro(item, index);
+      },
+    );
+  }
 
-        return Card(
-          margin: const EdgeInsets.only(bottom: 12),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
+  Widget encabezado() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Colors.green.shade700,
+            Colors.green.shade500,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.green.withOpacity(0.20),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 58,
+            height: 58,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.18),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.history_rounded,
+              color: Colors.white,
+              size: 28,
+            ),
+          ),
+          const SizedBox(width: 14),
+          const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Registro ${index + 1}',
-                  style: const TextStyle(
-                    fontSize: 17,
+                  'Historial de Producción',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 10),
-                Text('Producción: ${item['produccion_kg']} kg'),
-                Text('Colmenas: ${item['colmenas']}'),
-                Text('Fecha: ${formatearFecha(item['creada_en'] ?? '')}'),
-                if ((item['observacion'] ?? '').toString().trim().isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text('Observación: ${item['observacion']}'),
+                SizedBox(height: 4),
+                Text(
+                  'Consulta, edita y administra los registros históricos por especie.',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 13.5,
+                    height: 1.3,
                   ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => editarRegistro(item),
-                        child: const Text('Editar'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () => eliminarRegistro(item),
-                        child: const Text('Eliminar'),
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 
   AppBar buildAppBar() {
     return AppBar(
       title: const Text('Historial'),
+      centerTitle: true,
       actions: [
         IconButton(
+          tooltip: 'Exportar PDF',
           icon: const Icon(Icons.picture_as_pdf),
           onPressed: () async {
             await generarPdf();
@@ -343,6 +509,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
   Widget build(BuildContext context) {
     if (cargando) {
       return Scaffold(
+        backgroundColor: const Color(0xFFF6F8F7),
         appBar: buildAppBar(),
         body: const Center(
           child: CircularProgressIndicator(),
@@ -352,6 +519,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
 
     if (especies.isEmpty) {
       return Scaffold(
+        backgroundColor: const Color(0xFFF6F8F7),
         appBar: buildAppBar(),
         body: const Center(
           child: Text('Primero debes registrar al menos una especie'),
@@ -360,28 +528,45 @@ class _HistorialScreenState extends State<HistorialScreen> {
     }
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF6F8F7),
       appBar: buildAppBar(),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            DropdownButtonFormField<int>(
-              value: especieSeleccionadaId,
-              decoration: const InputDecoration(
-                labelText: 'Seleccionar especie',
-                border: OutlineInputBorder(),
+            encabezado(),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: Colors.grey.shade200),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.04),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
-              items: especies.map((e) {
-                return DropdownMenuItem<int>(
-                  value: e['id'] as int,
-                  child: Text(e['nombre'] ?? ''),
-                );
-              }).toList(),
-              onChanged: (value) {
-                if (value != null) {
-                  cargarHistorial(value);
-                }
-              },
+              child: DropdownButtonFormField<int>(
+                value: especieSeleccionadaId,
+                decoration: const InputDecoration(
+                  labelText: 'Seleccionar especie',
+                  border: OutlineInputBorder(),
+                ),
+                items: especies.map((e) {
+                  return DropdownMenuItem<int>(
+                    value: e['id'] as int,
+                    child: Text(e['nombre'] ?? ''),
+                  );
+                }).toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    cargarHistorial(value);
+                  }
+                },
+              ),
             ),
             const SizedBox(height: 16),
             Expanded(

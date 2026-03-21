@@ -50,24 +50,24 @@ class _EspeciesScreenState extends State<EspeciesScreen> {
   Widget miniatura(String? path) {
     if (path == null || path.trim().isEmpty) {
       return Container(
-        width: 90,
-        height: 90,
+        height: 110,
         decoration: BoxDecoration(
           color: Colors.grey.shade200,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(color: Colors.grey.shade300),
         ),
-        child: const Icon(Icons.image_not_supported_outlined),
+        child: const Center(
+          child: Icon(Icons.image_not_supported_outlined, size: 30),
+        ),
       );
     }
 
     final file = File(path);
     return Container(
-      width: 90,
-      height: 90,
+      height: 110,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.grey.shade300),
       ),
       child: Image.file(
@@ -76,7 +76,9 @@ class _EspeciesScreenState extends State<EspeciesScreen> {
         errorBuilder: (_, __, ___) {
           return Container(
             color: Colors.grey.shade200,
-            child: const Icon(Icons.broken_image_outlined),
+            child: const Center(
+              child: Icon(Icons.broken_image_outlined, size: 30),
+            ),
           );
         },
       ),
@@ -106,8 +108,8 @@ class _EspeciesScreenState extends State<EspeciesScreen> {
                   spacing: 10,
                   runSpacing: 10,
                   children: [
-                    miniatura(foto1),
-                    miniatura(foto2),
+                    SizedBox(width: 120, child: miniatura(foto1)),
+                    SizedBox(width: 120, child: miniatura(foto2)),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -162,12 +164,14 @@ class _EspeciesScreenState extends State<EspeciesScreen> {
                     children: [
                       const Align(
                         alignment: Alignment.centerLeft,
-                        child: Text('Agregue hasta 2 fotografías desde la galería'),
+                        child: Text(
+                          'Agregue hasta 2 fotografías desde la galería',
+                        ),
                       ),
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          miniatura(foto1),
+                          Expanded(child: miniatura(foto1)),
                           const SizedBox(width: 10),
                           Expanded(
                             child: ElevatedButton(
@@ -179,7 +183,7 @@ class _EspeciesScreenState extends State<EspeciesScreen> {
                                   });
                                 }
                               },
-                              child: const Text('Seleccionar foto 1'),
+                              child: const Text('Foto 1'),
                             ),
                           ),
                         ],
@@ -187,7 +191,7 @@ class _EspeciesScreenState extends State<EspeciesScreen> {
                       const SizedBox(height: 10),
                       Row(
                         children: [
-                          miniatura(foto2),
+                          Expanded(child: miniatura(foto2)),
                           const SizedBox(width: 10),
                           Expanded(
                             child: ElevatedButton(
@@ -199,7 +203,7 @@ class _EspeciesScreenState extends State<EspeciesScreen> {
                                   });
                                 }
                               },
-                              child: const Text('Seleccionar foto 2'),
+                              child: const Text('Foto 2'),
                             ),
                           ),
                         ],
@@ -209,6 +213,7 @@ class _EspeciesScreenState extends State<EspeciesScreen> {
                         controller: nombreController,
                         decoration: const InputDecoration(
                           labelText: 'Nombre de la especie',
+                          border: OutlineInputBorder(),
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
@@ -222,6 +227,7 @@ class _EspeciesScreenState extends State<EspeciesScreen> {
                         controller: cientificoController,
                         decoration: const InputDecoration(
                           labelText: 'Nombre científico',
+                          border: OutlineInputBorder(),
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
@@ -233,7 +239,10 @@ class _EspeciesScreenState extends State<EspeciesScreen> {
                       const SizedBox(height: 12),
                       DropdownButtonFormField<String>(
                         value: tipoSeleccionado,
-                        decoration: const InputDecoration(labelText: 'Tipo'),
+                        decoration: const InputDecoration(
+                          labelText: 'Tipo',
+                          border: OutlineInputBorder(),
+                        ),
                         items: const [
                           DropdownMenuItem(
                             value: 'Apis melíferas',
@@ -261,6 +270,7 @@ class _EspeciesScreenState extends State<EspeciesScreen> {
                         controller: observacionController,
                         decoration: const InputDecoration(
                           labelText: 'Observación general',
+                          border: OutlineInputBorder(),
                         ),
                         maxLines: 3,
                       ),
@@ -291,7 +301,8 @@ class _EspeciesScreenState extends State<EspeciesScreen> {
                     if (especie == null) {
                       await DatabaseHelper.instance.insertEspecie(data);
                     } else {
-                      await DatabaseHelper.instance.updateEspecie(especie['id'], data);
+                      await DatabaseHelper.instance
+                          .updateEspecie(especie['id'], data);
                     }
 
                     if (!mounted) return;
@@ -340,6 +351,9 @@ class _EspeciesScreenState extends State<EspeciesScreen> {
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(context, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+              ),
               child: const Text('Eliminar'),
             ),
           ],
@@ -361,66 +375,172 @@ class _EspeciesScreenState extends State<EspeciesScreen> {
   Widget tarjetaEspecie(Map<String, dynamic> especie) {
     final foto1 = especie['foto1']?.toString();
     final foto2 = especie['foto2']?.toString();
-    final tieneFotos = (foto1 != null && foto1.isNotEmpty) ||
-        (foto2 != null && foto2.isNotEmpty);
 
     return InkWell(
+      borderRadius: BorderRadius.circular(20),
       onTap: () => abrirDetalle(especie),
-      child: Card(
+      child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                especie['nombre'] ?? '',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.grey.shade200),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: Colors.green.withOpacity(0.15),
+                  child: const Icon(Icons.pets, color: Colors.green),
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text('Nombre científico: ${especie['nombre_cientifico'] ?? ''}'),
-              Text('Tipo: ${especie['tipo'] ?? ''}'),
-              Text('Creado: ${formatearFecha(especie['creada_en'] ?? '')}'),
-              if (tieneFotos) ...[
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    if (foto1 != null && foto1.isNotEmpty) miniatura(foto1),
-                    if (foto1 != null && foto1.isNotEmpty && foto2 != null && foto2.isNotEmpty)
-                      const SizedBox(width: 8),
-                    if (foto2 != null && foto2.isNotEmpty) miniatura(foto2),
-                  ],
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    especie['nombre'] ?? '',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ],
-              if ((especie['observacion'] ?? '').toString().trim().isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text('Observación: ${especie['observacion']}'),
-                ),
-              const SizedBox(height: 10),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'Nombre científico: ${especie['nombre_cientifico'] ?? ''}',
+              style: TextStyle(color: Colors.grey.shade700),
+            ),
+            Text(
+              'Tipo: ${especie['tipo'] ?? ''}',
+              style: TextStyle(color: Colors.grey.shade700),
+            ),
+            Text(
+              'Creado: ${formatearFecha(especie['creada_en'] ?? '')}',
+              style: TextStyle(color: Colors.grey.shade700),
+            ),
+            if ((foto1 != null && foto1.isNotEmpty) ||
+                (foto2 != null && foto2.isNotEmpty)) ...[
+              const SizedBox(height: 12),
               Row(
                 children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => abrirFormulario(especie: especie),
-                      child: const Text('Editar'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () => eliminarEspecie(especie),
-                      child: const Text('Eliminar'),
-                    ),
-                  ),
+                  if (foto1 != null && foto1.isNotEmpty)
+                    Expanded(child: miniatura(foto1)),
+                  if (foto1 != null &&
+                      foto1.isNotEmpty &&
+                      foto2 != null &&
+                      foto2.isNotEmpty)
+                    const SizedBox(width: 8),
+                  if (foto2 != null && foto2.isNotEmpty)
+                    Expanded(child: miniatura(foto2)),
                 ],
               ),
             ],
-          ),
+            if ((especie['observacion'] ?? '').toString().trim().isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  especie['observacion'],
+                  style: const TextStyle(fontStyle: FontStyle.italic),
+                ),
+              ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => abrirFormulario(especie: especie),
+                    icon: const Icon(Icons.edit),
+                    label: const Text('Editar'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () => eliminarEspecie(especie),
+                    icon: const Icon(Icons.delete),
+                    label: const Text('Eliminar'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
+      ),
+    );
+  }
+
+  Widget encabezado() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Colors.green.shade700,
+            Colors.green.shade500,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.green.withOpacity(0.20),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: const Row(
+        children: [
+          CircleAvatar(
+            radius: 28,
+            backgroundColor: Colors.white24,
+            child: Icon(
+              Icons.bug_report_outlined,
+              color: Colors.white,
+              size: 28,
+            ),
+          ),
+          SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Gestión de Especies',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Registra, consulta y administra las especies del meliponario.',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 13.5,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -428,21 +548,35 @@ class _EspeciesScreenState extends State<EspeciesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF6F8F7),
       appBar: AppBar(
         title: const Text('Especies'),
+        centerTitle: true,
       ),
       body: cargando
           ? const Center(child: CircularProgressIndicator())
           : especies.isEmpty
-              ? const Center(
-                  child: Text('Aún no hay especies registradas'),
+              ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    encabezado(),
+                    const SizedBox(height: 50),
+                    const Center(
+                      child: Text(
+                        'Aún no hay especies registradas',
+                        style: TextStyle(fontSize: 16),
+                      ),
+                    ),
+                  ],
                 )
               : RefreshIndicator(
                   onRefresh: cargarEspecies,
                   child: ListView.builder(
-                    itemCount: especies.length,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    itemCount: especies.length + 1,
                     itemBuilder: (context, index) {
-                      return tarjetaEspecie(especies[index]);
+                      if (index == 0) return encabezado();
+                      return tarjetaEspecie(especies[index - 1]);
                     },
                   ),
                 ),

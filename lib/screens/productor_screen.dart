@@ -87,7 +87,71 @@ class _ProductorScreenState extends State<ProductorScreen> {
     await cargarProductor();
   }
 
-  Widget buildCampo({
+  Widget encabezado() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Colors.blue.shade700,
+            Colors.blue.shade500,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.blue.withOpacity(0.25),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 58,
+            height: 58,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.badge,
+              color: Colors.white,
+              size: 28,
+            ),
+          ),
+          const SizedBox(width: 14),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Carnet Digital',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Información del productor del meliponario.',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 13.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget campo({
     required TextEditingController controller,
     required String label,
     TextInputType keyboardType = TextInputType.text,
@@ -104,155 +168,167 @@ class _ProductorScreenState extends State<ProductorScreen> {
         decoration: InputDecoration(
           labelText: label,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget tarjetaDato(String titulo, String valor) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: RichText(
+        text: TextSpan(
+          style: const TextStyle(color: Colors.black87, fontSize: 16),
+          children: [
+            TextSpan(
+              text: '$titulo: ',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            TextSpan(text: valor),
+          ],
         ),
       ),
     );
   }
 
   Widget vistaFormulario() {
-    return Form(
-      key: _formKey,
-      child: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          const Text(
-            'Carnet Digital',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 20),
+    return ListView(
+      children: [
+        encabezado(),
 
-          buildCampo(
-            controller: nombreController,
-            label: 'Nombre',
-            inputFormatters: [
-              LengthLimitingTextInputFormatter(60),
-            ],
-            validator: (value) {
-              final texto = value?.trim() ?? '';
-              if (texto.isEmpty) return 'Este campo es obligatorio';
-              if (texto.length > 60) return 'Máximo 60 caracteres';
-              return null;
-            },
-          ),
-
-          buildCampo(
-            controller: fincaController,
-            label: 'Nombre de la finca',
-            inputFormatters: [
-              LengthLimitingTextInputFormatter(80),
-            ],
-            validator: (value) {
-              final texto = value?.trim() ?? '';
-              if (texto.isEmpty) return 'Este campo es obligatorio';
-              if (texto.length > 80) return 'Máximo 80 caracteres';
-              return null;
-            },
-          ),
-
-          buildCampo(
-            controller: veredaController,
-            label: 'Vereda',
-            inputFormatters: [
-              LengthLimitingTextInputFormatter(60),
-            ],
-            validator: (value) {
-              final texto = value?.trim() ?? '';
-              if (texto.isEmpty) return 'Este campo es obligatorio';
-              if (texto.length > 60) return 'Máximo 60 caracteres';
-              return null;
-            },
-          ),
-
-          buildCampo(
-            controller: contactoController,
-            label: 'Contacto',
-            keyboardType: TextInputType.phone,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(10),
-            ],
-            validator: (value) {
-              final texto = value?.trim() ?? '';
-              if (texto.isEmpty) return 'Este campo es obligatorio';
-              if (texto.length < 7) return 'Mínimo 7 dígitos';
-              if (texto.length > 10) return 'Máximo 10 dígitos';
-              return null;
-            },
-          ),
-
-          const SizedBox(height: 10),
-
-          ElevatedButton(
-            onPressed: guardarOActualizar,
-            child: Text(productor == null ? 'Guardar' : 'Actualizar'),
-          ),
-
-          if (productor != null) ...[
-            const SizedBox(height: 10),
-            OutlinedButton(
-              onPressed: () {
-                setState(() {
-                  modoEdicion = false;
-                });
-              },
-              child: const Text('Cancelar'),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget itemDato(String titulo, String valor) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.grey.shade300),
-        ),
-        child: RichText(
-          text: TextSpan(
-            style: const TextStyle(color: Colors.black87, fontSize: 16),
-            children: [
-              TextSpan(
-                text: '$titulo: ',
-                style: const TextStyle(fontWeight: FontWeight.bold),
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: Colors.grey.shade200),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
               ),
-              TextSpan(text: valor),
             ],
           ),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              children: [
+                campo(
+                  controller: nombreController,
+                  label: 'Nombre',
+                  inputFormatters: [
+                    LengthLimitingTextInputFormatter(60),
+                  ],
+                  validator: (value) {
+                    final texto = value?.trim() ?? '';
+                    if (texto.isEmpty) return 'Campo obligatorio';
+                    return null;
+                  },
+                ),
+                campo(
+                  controller: fincaController,
+                  label: 'Nombre de la finca',
+                ),
+                campo(
+                  controller: veredaController,
+                  label: 'Vereda',
+                ),
+                campo(
+                  controller: contactoController,
+                  label: 'Contacto',
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(10),
+                  ],
+                ),
+
+                const SizedBox(height: 10),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton.icon(
+                    onPressed: guardarOActualizar,
+                    icon: const Icon(Icons.save),
+                    label: Text(productor == null ? 'Guardar' : 'Actualizar'),
+                  ),
+                ),
+
+                if (productor != null) ...[
+                  const SizedBox(height: 10),
+                  OutlinedButton(
+                    onPressed: () {
+                      setState(() {
+                        modoEdicion = false;
+                      });
+                    },
+                    child: const Text('Cancelar'),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
 
   Widget vistaCarnet() {
     return ListView(
-      padding: const EdgeInsets.all(20),
       children: [
-        const Text(
-          'Mi Carnet Digital',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 20),
-        itemDato('Nombre', productor?['nombre'] ?? ''),
-        itemDato('Finca', productor?['finca'] ?? ''),
-        itemDato('Vereda', productor?['vereda'] ?? ''),
-        itemDato('Contacto', productor?['contacto'] ?? ''),
-        const SizedBox(height: 10),
-        ElevatedButton(
-          onPressed: () {
-            setState(() {
-              modoEdicion = true;
-            });
-          },
-          child: const Text('Editar'),
+        encabezado(),
+
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: Colors.grey.shade200),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              tarjetaDato('Nombre', productor?['nombre'] ?? ''),
+              tarjetaDato('Finca', productor?['finca'] ?? ''),
+              tarjetaDato('Vereda', productor?['vereda'] ?? ''),
+              tarjetaDato('Contacto', productor?['contacto'] ?? ''),
+
+              const SizedBox(height: 10),
+
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    setState(() {
+                      modoEdicion = true;
+                    });
+                  },
+                  icon: const Icon(Icons.edit),
+                  label: const Text('Editar'),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -270,8 +346,10 @@ class _ProductorScreenState extends State<ProductorScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF6F8F7),
       appBar: AppBar(
         title: const Text('Carnet Digital'),
+        centerTitle: true,
       ),
       body: cargando
           ? const Center(child: CircularProgressIndicator())
